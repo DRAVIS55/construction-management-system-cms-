@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SITE REPORT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Clone last row and clear inputs
+    function addField(sectionId) {
+      let container = document.getElementById(sectionId);
+      let lastRow = container.querySelector(".entry:last-child");
+      let clone = lastRow.cloneNode(true);
+      clone.querySelectorAll("input").forEach(i => i.value = "");
+      container.appendChild(clone);
+    }
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center py-6 px-3">
+  <div class="w-full max-w-6xl bg-white p-6 md:p-10 shadow-lg rounded-lg">
+
+    <!-- Logout Button -->
+    <div class="flex justify-end mb-6">
+      <form action="{% url 'core:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit"
+          class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded shadow-md transition font-semibold text-sm md:text-base">
+          🚪 Logout
+        </button>
+      </form>
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-2xl md:text-3xl font-bold mb-6 text-center text-gray-800">📋 SITE REPORT</h1>
+
+    <!-- Logos Section -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+      <!-- Partner Logo Upload -->
+      <div class="text-center md:text-left mb-4 md:mb-0">
+        <label class="font-semibold block mb-1">Partner Company Logo</label>
+        <input type="file" name="partner_logo" id="partner_logo" accept="image/*" class="border rounded p-2 w-full md:w-64">
+        <img id="partner-logo-preview" class="hidden mt-2 h-20 object-contain mx-auto" alt="Preview">
+        <p class="text-sm text-gray-500 mt-1">Upload a logo for another company</p>
+      </div>
+
+      <!-- Main Company Logo -->
+      <div class="flex flex-col items-center">
+        {% if company.logo %}
+          <img src="{{ company.logo.url }}" alt="Company Logo" class="h-20 object-contain mb-2">
+        {% else %}
+          <div class="h-20 w-20 bg-gray-200 flex items-center justify-center text-gray-500 rounded">
+            No Logo
+          </div>
+        {% endif %}
+        <p class="text-sm text-gray-600 font-semibold">{{ company.name }}</p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" enctype="multipart/form-data" class="space-y-8">
+      {% csrf_token %}
+
+      <!-- General Info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="font-semibold">Date</label>
+          <input type="date" name="date" class="w-full border rounded p-2 focus:ring-2 focus:ring-green-500">
+        </div>
+        <div>
+          <label class="font-semibold">Compiled By</label>
+          <input type="text" name="compiled_by" class="w-full border rounded p-2 focus:ring-2 focus:ring-green-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="font-semibold">Project Title</label>
+          <input type="text" name="project_title" class="w-full border rounded p-2 focus:ring-2 focus:ring-green-500">
+        </div>
+        <div>
+          <label class="font-semibold">Project Location</label>
+          <input type="text" name="project_location" class="w-full border rounded p-2 focus:ring-2 focus:ring-green-500">
+        </div>
+      </div>
+
+      <!-- Weather -->
+      <div>
+        <label class="font-semibold">Weather Conditions</label>
+        <div class="flex flex-wrap gap-3 mt-2">
+          {% for condition in conditions %}
+          <label class="flex items-center space-x-2">
+            <input type="radio" name="weather_conditions" value="{{ condition }}" class="text-green-600 focus:ring-green-500">
+            <span>{{ condition }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <label class="font-semibold">Temperature</label>
+        <input type="text" name="temperature" placeholder="e.g., 28°C" class="w-full border rounded p-2 focus:ring-2 focus:ring-green-500">
+      </div>
+
+      <!-- Labour Tracking -->
+      <div>
+        <h2 class="text-xl font-bold mb-2 text-gray-700">Labour Tracking</h2>
+
+        <!-- Skilled -->
+        <h3 class="font-semibold text-gray-600">Skilled Labour</h3>
+        <div id="skilled-section">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 entry mb-2">
+            <input type="text" name="skilled_name[]" placeholder="Name" class="border rounded p-2">
+            <input type="text" name="skilled_position[]" placeholder="Position" class="border rounded p-2">
+            <input type="text" name="skilled_desc[]" placeholder="Work Description" class="border rounded p-2">
+          </div>
+        </div>
+        <button type="button" onclick="addField('skilled-section')" class="bg-blue-600 text-white px-3 py-1 rounded">➕ Add More</button>
+
+        <!-- Unskilled -->
+        <h3 class="font-semibold text-gray-600 mt-6">Unskilled Labour</h3>
+        <div id="unskilled-section">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 entry mb-2">
+            <input type="text" name="unskilled_name[]" placeholder="Name" class="border rounded p-2">
+            <input type="text" name="unskilled_position[]" placeholder="Position" class="border rounded p-2">
+            <input type="text" name="unskilled_desc[]" placeholder="Work Description" class="border rounded p-2">
+          </div>
+        </div>
+        <button type="button" onclick="addField('unskilled-section')" class="bg-blue-600 text-white px-3 py-1 rounded">➕ Add More</button>
+      </div>
+
+      <!-- Equipment -->
+      <div>
+        <h2 class="text-xl font-bold mb-2 text-gray-700">Equipment Tracking</h2>
+        <div id="equip-section">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 entry mb-2">
+            <input type="text" name="equip_type[]" placeholder="Type" class="border rounded p-2">
+            <input type="number" name="equip_qty[]" placeholder="Quantity" class="border rounded p-2">
+            <input type="text" name="equip_assignment[]" placeholder="Assignment" class="border rounded p-2">
+            <input type="number" step="0.1" name="equip_hours[]" placeholder="Hours Worked" class="border rounded p-2">
+          </div>
+        </div>
+        <button type="button" onclick="addField('equip-section')" class="bg-blue-600 text-white px-3 py-1 rounded">➕ Add More</button>
+      </div>
+
+      <!-- Works -->
+      <div>
+        <h2 class="text-xl font-bold mb-2 text-gray-700">Works on Site</h2>
+        <div id="works-section">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 entry mb-2">
+            <input type="text" name="work_def[]" placeholder="Work Definition" class="border rounded p-2">
+            <input type="text" name="work_zone[]" placeholder="Zone" class="border rounded p-2">
+            <input type="text" name="work_status[]" placeholder="Status" class="border rounded p-2">
+            <input type="number" name="work_percent[]" placeholder="% Completed" class="border rounded p-2">
+          </div>
+        </div>
+        <button type="button" onclick="addField('works-section')" class="bg-blue-600 text-white px-3 py-1 rounded">➕ Add More</button>
+      </div>
+
+      <!-- Materials -->
+      <div>
+        <h2 class="text-xl font-bold mb-2 text-gray-700">Material Quantity</h2>
+        <div id="mat-section">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 entry mb-2">
+            <input type="text" name="mat_type[]" placeholder="Type" class="border rounded p-2">
+            <input type="text" name="mat_zone[]" placeholder="Zone" class="border rounded p-2">
+            <input type="number" name="mat_qty[]" placeholder="Quantity" class="border rounded p-2">
+            <input type="text" name="mat_order[]" placeholder="Order No" class="border rounded p-2">
+          </div>
+        </div>
+        <button type="button" onclick="addField('mat-section')" class="bg-blue-600 text-white px-3 py-1 rounded">➕ Add More</button>
+      </div>
+
+      <!-- Safety -->
+      <div>
+        <h2 class="text-xl font-bold text-gray-700">Safety</h2>
+        <textarea name="safety_notes" class="w-full border rounded p-2"></textarea>
+      </div>
+
+      <!-- Recommendations -->
+      <div>
+        <h2 class="text-xl font-bold text-gray-700">Recommendations</h2>
+        <textarea name="recommendations" class="w-full border rounded p-2"></textarea>
+      </div>
+
+      <!-- Attachments -->
+      <div>
+        <label class="font-semibold">Attachments</label>
+        <input type="file" id="attachments" name="attachments" multiple class="w-full border rounded p-2">
+        <p class="text-sm text-gray-500">You can upload multiple files</p>
+        <ul id="file-list" class="mt-2 text-sm text-gray-700 space-y-1"></ul>
+      </div>
+
+      <!-- Certification -->
+      <div>
+        <p class="text-sm">I, <input type="text" name="certified_by" class="border rounded p-1"> certify that I have compiled this site report.</p>
+        <label class="block font-semibold">Signature</label>
+        <input type="text" name="signature" class="w-full border rounded p-2">
+      </div>
+
+      <!-- Submit -->
+      <div class="text-center">
+        <button class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded shadow font-semibold">
+          ✅ Submit Report
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Logo preview
+    const partnerLogoInput = document.getElementById('partner_logo');
+    const partnerLogoPreview = document.getElementById('partner-logo-preview');
+    partnerLogoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          partnerLogoPreview.src = event.target.result;
+          partnerLogoPreview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Attachment handling
+    const fileInput = document.getElementById('attachments');
+    const fileList = document.getElementById('file-list');
+    let selectedFiles = [];
+
+    fileInput.addEventListener('change', () => {
+      for (let file of fileInput.files) {
+        selectedFiles.push(file);
+      }
+      renderFileList();
+    });
+
+    function renderFileList() {
+      fileList.innerHTML = "";
+      selectedFiles.forEach((file, index) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between bg-gray-100 px-2 py-1 rounded mb-1";
+        li.innerHTML = `
+          <span>${file.name}</span>
+          <button type="button" class="text-red-600 hover:underline text-sm" onclick="removeFile(${index})">❌ Remove</button>
+        `;
+        fileList.appendChild(li);
+      });
+      syncFileInput();
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderFileList();
+    }
+
+    function syncFileInput() {
+      const dt = new DataTransfer();
+      selectedFiles.forEach(file => dt.items.add(file));
+      fileInput.files = dt.files;
+    }
+  </script>
+</body>
+</html>

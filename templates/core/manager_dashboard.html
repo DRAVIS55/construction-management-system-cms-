@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    body { background: #f8f9fa; }
+    #report-detail { display: none; }
+    .action-btns button { margin-right: 4px; }
+  </style>
+</head>
+<body>
+<div class="container py-4">
+  <h2 class="mb-4 text-primary">📑 Manager Dashboard</h2>
+
+  <!-- Reports list -->
+  <div id="report-list">
+    <h4>All Reports</h4>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle" id="reports-table">
+        <thead class="table-dark">
+          <tr>
+            <th>Date</th><th>Project</th><th>Location</th><th>Compiled By</th>
+            <th>Weather</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Report detail -->
+  <div id="report-detail" class="mt-4">
+    <button class="btn btn-secondary mb-3" onclick="backToList()">⬅ Back to List</button>
+    <div class="card shadow">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h4 id="report-title" class="mb-0"></h4>
+        <div>
+          <button class="btn btn-success btn-sm" id="download-btn">⬇ Download PDF</button>
+          <button class="btn btn-danger btn-sm" id="delete-btn">🗑 Delete Report</button>
+        </div>
+      </div>
+      <div class="card-body" id="report-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentReportId = null;
+
+// Load all reports
+function loadReports() {
+  $.getJSON("{% url 'core:manager_reports_api' %}", function(data) {
+    let tbody = $("#reports-table tbody");
+    tbody.empty();
+    data.forEach(r => {
+      tbody.append(`
+        <tr>
+          <td>${r.date}</td>
+          <td>${r.project_title}</td>
+          <td>${r.project_location}</td>
+          <td>${r.compiled_by}</td>
+          <td>${r.weather_conditions}</td>
+          <td class="action-btns">
+            <button class="btn btn-sm btn-primary" onclick="viewReport(${r.id})">View</button>
+            <a href="/reports/${r.id}/download/" class="btn btn-sm btn-outline-success">PDF</a>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteReport(${r.id})">Delete</button>
+          </td>
+        </tr>
+      `);
+    });
+  });
+}
+
+// View full report
+function viewReport(id) {
+  $.getJSON(`/api/manager/reports/${id}/`, function(r) {
+    currentReportId = r.id;
+    $("#report-list").hide();
+    $("#report-detail").show();
+    $("#report-title").text(`${r.project_title} (${r.date})`);
+    $("#download-btn").off().click(() => window.open(`/reports/${r.id}/download/`, "_blank"));
+    $("#delete-btn").off().click(() => deleteReport(r.id));
+
+    let html = `
+      <p><b>Compiled By:</b> ${r.compiled_by}</p>
+      <p><b>Location:</b> ${r.project_location}</p>
+      <p><b>Weather:</b> ${r.weather_conditions}</p>
+      <p><b>Temperature:</b> ${r.temperature || "-"}</p>
+      <p><b>Safety Notes:</b> ${r.safety_notes || "-"}</p>
+      <p><b>Recommendations:</b> ${r.recommendations || "-"}</p>
+
+      <h5 class="mt-3">📂 Attachments</h5>
+      <ul class="list-group mb-3">
+        ${r.attachments.map(a => `
+          <li class="list-group-item d-flex justify-content-between">
+            ${a.name}
+            <a href="${a.url}" class="btn btn-sm btn-outline-success" download>⬇ Download</a>
+          </li>`).join("") || "<li class='list-group-item text-muted'>No attachments</li>"}
+      </ul>
+
+      <h5>👷 Skilled Labour</h5>
+      <ul class="list-group mb-3">
+        ${r.labours.filter(l => l.is_skilled).map(l => `
+          <li class="list-group-item"><b>${l.name}</b> – ${l.position} (${l.desc})</li>`).join("") || "<li class='list-group-item text-muted'>No skilled labour</li>"}
+      </ul>
+
+      <h5>👷‍♂️ Unskilled Labour</h5>
+      <ul class="list-group mb-3">
+        ${r.labours.filter(l => !l.is_skilled).map(l => `
+          <li class="list-group-item"><b>${l.name}</b> – ${l.position} (${l.desc})</li>`).join("") || "<li class='list-group-item text-muted'>No unskilled labour</li>"}
+      </ul>
+
+      <h5>🚜 Equipment</h5>
+      <table class="table table-bordered">
+        <tr><th>Type</th><th>Qty</th><th>Assignment</th><th>Hours</th></tr>
+        ${r.equipments.map(e => `
+          <tr><td>${e.type}</td><td>${e.qty}</td><td>${e.assignment}</td><td>${e.hours}</td></tr>`).join("") || "<tr><td colspan=4 class='text-muted'>No equipment</td></tr>"}
+      </table>
+
+      <h5>📦 Materials</h5>
+      <table class="table table-bordered">
+        <tr><th>Type</th><th>Zone</th><th>Qty</th><th>Order No</th></tr>
+        ${r.materials.map(m => `
+          <tr><td>${m.type}</td><td>${m.zone}</td><td>${m.qty}</td><td>${m.order}</td></tr>`).join("") || "<tr><td colspan=4 class='text-muted'>No materials</td></tr>"}
+      </table>
+
+      <h5>🏗 Works</h5>
+      <table class="table table-bordered">
+        <tr><th>Definition</th><th>Zone</th><th>Status</th><th>Completion %</th></tr>
+        ${r.works.map(w => `
+          <tr><td>${w.def}</td><td>${w.zone}</td><td>${w.status}</td><td>${w.percent}%</td></tr>`).join("") || "<tr><td colspan=4 class='text-muted'>No works</td></tr>"}
+      </table>
+    `;
+    $("#report-body").html(html);
+  });
+}
+
+// Delete report
+function deleteReport(id) {
+  if (!confirm("Are you sure you want to delete this report?")) return;
+  $.ajax({
+    url: `/api/manager/reports/${id}/delete/`,
+    type: "POST",
+    headers: { "X-CSRFToken": "{{ csrf_token }}" },
+    success: function() {
+      alert("Report deleted successfully!");
+      backToList();
+      loadReports();
+    },
+    error: function() {
+      alert("Failed to delete report.");
+    }
+  });
+}
+
+function backToList() {
+  $("#report-detail").hide();
+  $("#report-list").show();
+}
+
+$(document).ready(loadReports);
+</script>
+</body>
+</html>

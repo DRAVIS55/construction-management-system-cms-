@@ -1,0 +1,19 @@
+<!-- REPORT SECTION -->
+  <section class="report-section">
+    <h2>Reports</h2>
+    <p>Generate a projects report (CSV) by date or status.</p>
+    <form method="get" action="{% url 'core:generate_report' %}">
+      <label>Start: <input type="date" name="start_date"></label>
+      <label>End: <input type="date" name="end_date"></label>
+      <label>Status:
+        <select name="status">
+          <option value="">Any</option>
+          <option value="planning">Planning</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+          <option value="on-hold">On Hold</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Generate CSV Report</button>
+    </form>
+  </section>

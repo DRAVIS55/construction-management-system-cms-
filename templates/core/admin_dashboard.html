@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+  <h1 class="text-3xl font-bold mb-6 text-center">⚙️ Admin Dashboard</h1>
+
+  <!-- Messages -->
+  {% if messages %}
+    <div class="mb-4 space-y-2">
+      {% for m in messages %}
+        <div class="p-3 rounded bg-green-100 text-green-800">{{ m }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ================== COMPANY SETTINGS ================== -->
+  <div class="bg-white p-6 rounded shadow mb-10">
+    <h2 class="text-2xl font-bold mb-4">🏢 Company Settings</h2>
+    <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_company">
+      <input type="text" name="name" placeholder="Company Name" value="{{ company.name }}" class="border rounded p-2">
+      <input type="text" name="hero_heading" placeholder="Hero Heading" value="{{ company.hero_heading }}" class="border rounded p-2">
+      <textarea name="hero_subtext" placeholder="Hero Subtext" class="border rounded p-2">{{ company.hero_subtext }}</textarea>
+      <input type="file" name="logo" class="border rounded p-2">
+      <input type="file" name="background_media" class="border rounded p-2">
+      <button class="col-span-2 bg-blue-600 text-white px-4 py-2 rounded">💾 Save Settings</button>
+    </form>
+  </div>
+
+  <!-- ================== PROJECTS ================== -->
+  <div class="bg-white p-6 rounded shadow mb-10">
+    <h2 class="text-2xl font-bold mb-4">📁 Projects</h2>
+    <form method="post" class="flex gap-2 mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_project">
+      <input type="text" name="name" placeholder="Project Name" class="border rounded p-2">
+      <input type="text" name="client" placeholder="Client" class="border rounded p-2">
+      <input type="number" name="budget" placeholder="Budget" class="border rounded p-2">
+      <select name="status" class="border rounded p-2">
+        {% for key,label in status_choices %}
+          <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="bg-green-600 text-white px-4 py-2 rounded">➕ Add</button>
+    </form>
+    <table class="w-full text-left border">
+      <thead class="bg-gray-200">
+        <tr><th class="p-2">Name</th><th class="p-2">Client</th><th class="p-2">Budget</th><th class="p-2">Status</th><th class="p-2">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+        <tr class="border-b">
+          <td class="p-2">{{ p.name }}</td>
+          <td class="p-2">{{ p.client }}</td>
+          <td class="p-2">{{ p.budget }}</td>
+          <td class="p-2">{{ p.get_status_display }}</td>
+          <td class="p-2">
+            <form method="post" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_project">
+              <input type="hidden" name="id" value="{{ p.id }}">
+              <button class="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="p-2 text-center">No projects</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================== NOTIFICATIONS ================== -->
+  <div class="bg-white p-6 rounded shadow mb-10">
+    <h2 class="text-2xl font-bold mb-4">🔔 Notifications</h2>
+    <form method="post" enctype="multipart/form-data" class="flex gap-2 mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_notification">
+      <input type="text" name="title" placeholder="Title" class="border rounded p-2">
+      <input type="text" name="message" placeholder="Message" class="border rounded p-2">
+      <input type="file" name="image" class="border rounded p-2">
+      <button class="bg-green-600 text-white px-4 py-2 rounded">➕ Add</button>
+    </form>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for n in notifications %}
+      <div class="border rounded p-4 shadow">
+        {% if n.image %}
+          <img src="{{ n.image.url }}" class="w-full h-40 object-cover rounded mb-2">
+        {% endif %}
+        <h3 class="font-bold">{{ n.title }}</h3>
+        <p>{{ n.message }}</p>
+        <form method="post" class="mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_notification">
+          <input type="hidden" name="id" value="{{ n.id }}">
+          <button class="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ================== REPORT REQUESTS ================== -->
+  <div class="bg-white p-6 rounded shadow mb-10">
+    <h2 class="text-2xl font-bold mb-4">📄 Report Requests</h2>
+    <form method="post" enctype="multipart/form-data" class="flex gap-2 mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_report_request">
+      <input type="text" name="requested_by" placeholder="Requested By" class="border rounded p-2">
+      <input type="text" name="title" placeholder="Title" class="border rounded p-2">
+      <input type="text" name="description" placeholder="Description" class="border rounded p-2">
+      <input type="file" name="generated_file" class="border rounded p-2">
+      <button class="bg-green-600 text-white px-4 py-2 rounded">➕ Add</button>
+    </form>
+    <ul class="space-y-2">
+      {% for r in report_requests %}
+      <li class="border rounded p-3 flex justify-between items-center">
+        <div>
+          <strong>{{ r.title }}</strong> by {{ r.requested_by }}  
+          <p class="text-sm text-gray-600">{{ r.description }}</p>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_report_request">
+          <input type="hidden" name="id" value="{{ r.id }}">
+          <button class="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- ================== SITE REPORTS ================== -->
+  <div class="bg-white p-6 rounded shadow">
+    <h2 class="text-2xl font-bold mb-4">📑 Site Reports</h2>
+    <table class="w-full text-left border">
+      <thead class="bg-gray-200">
+        <tr><th class="p-2">Date</th><th class="p-2">Project</th><th class="p-2">Compiled By</th><th class="p-2">Weather</th><th class="p-2">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for s in site_reports %}
+        <tr class="border-b">
+          <td class="p-2">{{ s.date }}</td>
+          <td class="p-2">{{ s.project_title }}</td>
+          <td class="p-2">{{ s.compiled_by }}</td>
+          <td class="p-2">{{ s.weather_conditions }}</td>
+          <td class="p-2">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_site_report">
+              <input type="hidden" name="id" value="{{ s.id }}">
+              <button class="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

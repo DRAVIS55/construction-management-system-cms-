@@ -1,0 +1,4 @@
+
+Django>=4.2
+# Optionally add Pillow for image uploads
+Pillow>=9.0

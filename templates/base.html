@@ -1,0 +1,161 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <title>
+    {% if company and company.name %}
+      {{ company.name }}
+    {% else %}
+      PROJECTTEAM
+    {% endif %}
+  </title>
+
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo-wrap">
+      <!-- Logo: 5 vertical bars, middle cut colored -->
+      <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="6" y="10" width="4" height="28" fill="#000"/>
+        <rect x="14" y="10" width="4" height="28" fill="#000"/>
+        <rect x="22" y="10" width="4" height="28" fill="#000"/>
+        <rect x="30" y="10" width="4" height="28" fill="#000"/>
+        <rect x="38" y="10" width="4" height="28" fill="#000"/>
+        <!-- center colorful cut -->
+        <rect x="22" y="18" width="4" height="12" fill="#ffdd00"/>
+      </svg>
+
+      <span class="brand">
+        {% if company and company.name %}
+          {{ company.name }}
+        {% else %}
+          PROJECTTEAM
+        {% endif %}
+      </span>
+    </div>
+
+    <nav class="main-nav">
+      <ul>
+        <li><a href="#">Solutions</a></li>
+        <li><a href="#">Resources</a></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Pricing</a></li>
+       <li><a href="{% url 'core:login' %}">Login</a></li>
+
+      </ul>
+      <a class="btn demo-btn" href="{% url 'core:request_demo' %}">
+        Request Demo
+      </a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      &copy; {% now "Y" %}
+      {% if company and company.name %}
+        {{ company.name }}
+      {% else %}
+        PROJECTTEAM
+      {% endif %}
+      – built with ❤️
+    </p>
+  </footer>
+</body>
+</html>
+{% comment %}
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="honeycomb-overlay">
+      {% for i in "1234567890" %}
+      <div class="hex"></div>
+      {% endfor %}
+      
+    </div>
+    <h2>Our Services</h2>
+    <div class="services-grid">
+      <div class="card">General Contracting</div>
+      <div class="card">Design & Build</div>
+      <div class="card">Renovations</div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="honeycomb-overlay">
+      {% for i in "1234567890" %}
+      <div class="hex"></div>
+      {% endfor %}
+    </div>
+    <h2>Featured Projects</h2>
+    <div class="projects-grid">
+      <div class="card">Project A</div>
+      <div class="card">Project B</div>
+      <div class="card">Project C</div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="honeycomb-overlay">
+      {% for i in "1234567890" %}
+      <div class="hex"></div>
+      {% endfor %}
+    </div>
+    <h2>Meet Our Team</h2>
+    <div class="team-grid">
+      <div class="card">John Doe – Architect</div>
+      <div class="card">Jane Smith – Engineer</div>
+      <div class="card">Mike Brown – Project Manager</div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="honeycomb-overlay">
+      {% for i in "1234567890" %}
+      <div class="hex"></div>
+      {% endfor %}
+    </div>
+    <h2>Contact Us</h2>
+    <div class="card">
+      <p>Email: info@company.com</p>
+      <p>Phone: +123 456 7890</p>
+    </div>
+  </section>
+
+  // Honeycomb animation on scroll
+  document.addEventListener("DOMContentLoaded", () => {
+    const sections = document.querySelectorAll("section");
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const overlay = entry.target.querySelector(".honeycomb-overlay");
+        if (!overlay) return;
+
+        if (entry.isIntersecting) {
+          // Enter → trigger animation
+          overlay.classList.add("break");
+          overlay.style.opacity = "1"; // reset visible
+          setTimeout(() => { overlay.style.opacity = "0"; }, 1500);
+        } else {
+          // Exit → reset state so animation can replay
+          overlay.classList.remove("break");
+          overlay.style.opacity = "1";
+        }
+      });
+    }, { threshold: 0.3 });
+
+    sections.forEach(section => observer.observe(section));
+  });
+{% endcomment %}
+</html>

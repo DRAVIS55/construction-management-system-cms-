@@ -1,0 +1,316 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ company.name|default:"ORCA SUITE" }}</title>
+
+  <style>
+    /* ---------------- GLOBAL ---------------- */
+    body {
+      margin: 0;
+      font-family: "Poppins", "Segoe UI", sans-serif;
+      background: #f9fafc;
+      color: #222;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: #004080; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------------- HEADER ---------------- */
+    .site-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #004080;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    /* ---------------- NAVIGATION ---------------- */
+    .main-nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .main-nav li { position: relative; }
+
+    .main-nav a {
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      color: #004080;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: block;
+    }
+
+    .main-nav a:hover {
+      background: rgba(0, 64, 128, 0.08);
+    }
+
+    /* ---------- DROPDOWN MENU (fixed) ---------- */
+    .dropdown-menu {
+      display: none !important;  /* hidden by default */
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 180px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      padding: 0.5rem 0;
+      z-index: 2000;
+      backdrop-filter: blur(8px);
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .dropdown:hover > .dropdown-menu {
+      display: block !important;  /* visible only on hover */
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .dropdown-menu a {
+      padding: 0.6rem 1rem;
+      display: block;
+      color: #004080;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(0, 102, 255, 0.1);
+    }
+
+    /* ---------------- HERO ---------------- */
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      flex-wrap: wrap;
+      min-height: 90vh;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      padding: 3rem 2rem;
+      color: #fff;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.35));
+      z-index: 5;
+    }
+
+    .hero-left, .hero-right {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      min-width: 280px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-left {
+      flex-basis: 60%;
+    }
+
+    .hero-left h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .hero-left p {
+      font-size: 1.1rem;
+      color: #f5f5f5;
+      max-width: 600px;
+      padding: 1rem 1.2rem;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-right {
+      flex-basis: 30%;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      max-width: 350px;
+      margin-left: auto;
+    }
+
+    .hero-right h3 {
+      margin-top: 0;
+      color: #ffeb3b;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .notif {
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding: 0.6rem 0;
+      word-wrap: break-word;
+    }
+
+    .notif p {
+      margin: 0.2rem 0;
+    }
+
+    /* ---------------- FOOTER ---------------- */
+    .site-footer {
+      background: rgba(255, 255, 255, 0.9);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.9rem;
+      color: #444;
+      border-top: 1px solid rgba(0,0,0,0.1);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ---------------- RESPONSIVE ---------------- */
+    @media (max-width: 992px) {
+      .hero {
+        flex-direction: column;
+        align-items: center;
+        padding: 2rem 1.2rem;
+      }
+
+      .hero-left, .hero-right {
+        width: 100%;
+        text-align: center;
+        max-width: none;
+      }
+
+      .hero-left h1 {
+        font-size: 2rem;
+      }
+
+      .hero-left p {
+        margin: 0 auto;
+        font-size: 1rem;
+      }
+
+      .main-nav ul {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+      }
+
+      .main-nav ul {
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .hero-left h1 {
+        font-size: 1.8rem;
+      }
+
+      .hero-right {
+        padding: 1rem;
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo-wrap">
+      <svg width="36" height="36" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="10" width="4" height="28" fill="#004080"/>
+        <rect x="14" y="10" width="4" height="28" fill="#004080"/>
+        <rect x="22" y="10" width="4" height="28" fill="#004080"/>
+        <rect x="30" y="10" width="4" height="28" fill="#004080"/>
+        <rect x="38" y="10" width="4" height="28" fill="#004080"/>
+        <rect x="22" y="18" width="4" height="12" fill="#28a745"/>
+      </svg>
+      <span class="brand">{{ company.name|default:"ORCA SUITE" }}</span>
+    </div>
+
+    <nav class="main-nav" id="mainNav">
+      <ul>
+        <li class="dropdown">
+          <a href="#">Tools ▾</a>
+          <ul class="dropdown-menu">
+            <li><a href="{% url 'core:login' %}">Report Generator</a></li>
+          </ul>
+        </li>
+        <li><a href="{% url 'core:login' %}">Login</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero" style="background-image: url('{% if company and company.background_media %}{{ company.background_media.url }}{% else %}{% static 'images/hero-bg.jpg' %}{% endif %}');">
+    <div class="hero-left">
+      <h1>{{ company.hero_heading|default:"Built for the biggest projects" }}</h1>
+      <p>{{ company.hero_subtext|default:"ORCA SUITE is a smart, cloud-driven management platform designed to simplify complex workflows and reporting." }}</p>
+    </div>
+
+    <aside class="hero-right">
+      <h3>Notifications</h3>
+      <div id="notif-list">
+        {% for n in notifications %}
+          <div class="notif">
+            <strong>{{ n.title }}</strong>
+            <p>{{ n.message }}</p>
+            {% if n.image %}
+        <img src="{{ n.image.url }}" alt="{{ n.title }}" style="max-width:100%; border-radius:8px; margin-top:8px;">
+      {% endif %}
+          </div>
+        {% empty %}
+          <p>No notifications.</p>
+        {% endfor %}
+      </div>
+    </aside>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <p>&copy; {% now "Y" %} {{ company.name|default:"ORCA SUITE" }} — All rights reserved</p>
+  </footer>
+
+</body>
+</html>

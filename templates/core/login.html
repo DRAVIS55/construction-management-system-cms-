@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Login - ORCA SUITE</title>
+
+  <style>
+    /* ---------- GLOBAL THEME ---------- */
+    :root {
+      --primary: #1e3c72;
+      --secondary: #2a5298;
+      --accent: #00bcd4;
+      --bg: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--bg);
+      overflow: hidden;
+      color: #333;
+    }
+
+    /* ---------- LOGIN BOX ---------- */
+    .login-box {
+      background: rgba(255, 255, 255, 0.93);
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+      z-index: 10;
+      animation: fadeInUp 1.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .login-box h2 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s ease;
+    }
+
+    input:focus {
+      border-color: var(--secondary);
+      outline: none;
+      box-shadow: 0 0 5px rgba(42, 82, 152, 0.3);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+    }
+
+    .extra-links {
+      margin-top: 1.2rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .extra-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .extra-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* ---------- BACKGROUND ANIMATION ---------- */
+    .gear {
+      position: absolute;
+      background: url("https://cdn-icons-png.flaticon.com/512/3109/3109874.png") no-repeat center;
+      background-size: contain;
+      opacity: 0.12;
+      animation: rotateGear linear infinite;
+      z-index: 1;
+    }
+
+    .gear1 {
+      width: 150px;
+      height: 150px;
+      top: 15%;
+      left: 10%;
+      animation-duration: 60s;
+    }
+
+    .gear2 {
+      width: 100px;
+      height: 100px;
+      bottom: 10%;
+      right: 20%;
+      animation-duration: 40s;
+      animation-direction: reverse;
+    }
+
+    .gear3 {
+      width: 200px;
+      height: 200px;
+      bottom: -40px;
+      left: -40px;
+      animation-duration: 80s;
+    }
+
+    @keyframes rotateGear {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---------- LOADING OVERLAY ---------- */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .gear-loader {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+
+    .gear-loader::before,
+    .gear-loader::after {
+      content: "";
+      position: absolute;
+      background: url("https://cdn-icons-png.flaticon.com/512/3109/3109874.png") no-repeat center;
+      background-size: contain;
+      width: 60px;
+      height: 60px;
+      animation: spinGear 2s linear infinite;
+    }
+
+    .gear-loader::after {
+      width: 40px;
+      height: 40px;
+      left: 45px;
+      top: 20px;
+      animation-direction: reverse;
+    }
+
+    @keyframes spinGear {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---------- PAGE FADE ANIMATION ---------- */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 600px) {
+      .gear1, .gear2, .gear3 {
+        display: none; /* hide background gears on small screens for clarity */
+      }
+      .login-box {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Rotating Gears Background -->
+  <div class="gear gear1"></div>
+  <div class="gear gear2"></div>
+  <div class="gear gear3"></div>
+
+  <!-- Login Box -->
+  <div class="login-box">
+    <h2>Login to ORCA SUITE</h2>
+    <form method="post" id="loginForm" action="">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" required>
+      </div>
+      <div class="form-group">
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" required>
+      </div>
+      <button class="btn" type="submit">Login</button>
+    </form>
+    <div class="extra-links">
+      <p><a href="#">Forgot password?</a></p>
+    </div>
+  </div>
+
+  <!-- Loading Overlay (with Gears) -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="gear-loader"></div>
+  </div>
+
+  <!-- JS -->
+  <script>
+    // Show gear loading animation when submitting
+    const form = document.getElementById("loginForm");
+    const overlay = document.getElementById("loadingOverlay");
+
+    form.addEventListener("submit", (e) => {
+      overlay.classList.add("active");
+    });
+  </script>
+</body>
+</html>
